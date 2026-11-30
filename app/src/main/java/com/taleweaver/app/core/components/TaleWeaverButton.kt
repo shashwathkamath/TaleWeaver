@@ -2,6 +2,7 @@ package com.taleweaver.app.core.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -43,12 +45,21 @@ fun TaleWeaverButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    // Animate shadow elevation on press - creates spotlight effect
     val animatedElevation by animateDpAsState(
-        targetValue = if (isPressed && enabled) 16.dp else 2.dp,
-        animationSpec = tween(durationMillis = 200),
+        targetValue = if (!enabled || isPressed) 0.dp else elevation,
+        animationSpec = tween(durationMillis = 140),
         label = "buttonElevation"
     )
+
+    val pressScale by animateFloatAsState(
+        targetValue = if (enabled && isPressed) 0.98f else 1f,
+        animationSpec = tween(durationMillis = if (isPressed) 90 else 160),
+        label = "buttonPressScale"
+    )
+    val buttonModifier = modifier.graphicsLayer {
+        scaleX = pressScale
+        scaleY = pressScale
+    }
 
     // Animate background color on press
     val animatedPrimaryColor by animateColorAsState(
@@ -75,7 +86,7 @@ fun TaleWeaverButton(
         ButtonVariant.Primary -> {
             Button(
                 onClick = onClick,
-                modifier = modifier
+                modifier = buttonModifier
                     .shadow(animatedElevation, RoundedCornerShape(cornerRadius))
                     .height(48.dp),
                 enabled = enabled,
@@ -95,7 +106,7 @@ fun TaleWeaverButton(
         ButtonVariant.Secondary -> {
             OutlinedButton(
                 onClick = onClick,
-                modifier = modifier
+                modifier = buttonModifier
                     .shadow(animatedElevation, RoundedCornerShape(cornerRadius))
                     .height(48.dp),
                 enabled = enabled,
@@ -116,7 +127,7 @@ fun TaleWeaverButton(
         ButtonVariant.Error -> {
             Button(
                 onClick = onClick,
-                modifier = modifier
+                modifier = buttonModifier
                     .shadow(animatedElevation, RoundedCornerShape(cornerRadius))
                     .height(48.dp),
                 enabled = enabled,
@@ -136,7 +147,7 @@ fun TaleWeaverButton(
         ButtonVariant.Text -> {
             androidx.compose.material3.TextButton(
                 onClick = onClick,
-                modifier = modifier.height(48.dp),
+                modifier = buttonModifier.height(48.dp),
                 enabled = enabled,
                 shape = RoundedCornerShape(cornerRadius),
                 colors = ButtonDefaults.textButtonColors(

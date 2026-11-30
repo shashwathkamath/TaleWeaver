@@ -1,14 +1,18 @@
 package com.taleweaver.app.home.presentation
 
-import androidx.compose.animation.core.animateDpAsState
+import android.annotation.SuppressLint
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -72,6 +76,8 @@ val baseTabs = listOf(
     HomeTabs.Settings
 )
 
+// Child screens apply their own insets below the floating navigation bar.
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -106,13 +112,6 @@ fun HomeScreen(
         }
     }
 
-    // Animated offset for tab bar
-    val tabBarOffset by animateDpAsState(
-        targetValue = if (isTabBarVisible) 0.dp else 150.dp,
-        animationSpec = tween(durationMillis = 300),
-        label = "tabBarOffset"
-    )
-
     // Listen for cart events (snackbar notifications)
     LaunchedEffect(key1 = true) {
         cartViewModel.eventFlow.collect { event ->
@@ -134,105 +133,112 @@ fun HomeScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
-            NavigationBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentWidth()
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .offset(y = tabBarOffset)
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = bottomPadding)
-                    .height(tabBarHeight)
-                    .shadow(6.dp, tabBarShape)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, tabBarShape)
-                    .clip(tabBarShape),
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                tonalElevation = 0.dp
+            AnimatedVisibility(
+                visible = isTabBarVisible,
+                enter = slideInVertically(tween(240)) { it / 2 } + fadeIn(tween(160)),
+                exit = slideOutVertically(tween(180)) { it / 2 } + fadeOut(tween(140))
             ) {
-                val navBackStackEntry by tabNavController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry?.destination
+                NavigationBar(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentWidth()
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = bottomPadding)
+                        .height(tabBarHeight)
+                        .shadow(6.dp, tabBarShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, tabBarShape)
+                        .clip(tabBarShape),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    windowInsets = WindowInsets(0, 0, 0, 0),
+                    tonalElevation = 0.dp
+                ) {
+                    val navBackStackEntry by tabNavController.currentBackStackEntryAsState()
+                    val currentDestination = navBackStackEntry?.destination
 
-                tabs.forEach { screen ->
-                    // Animate the cart tab when it appears
-                    val isCartTab = screen == HomeTabs.Cart
+                    tabs.forEach { screen ->
+                        // Animate the cart tab when it appears
+                        val isCartTab = screen == HomeTabs.Cart
 
-                    NavigationBarItem(
-                        icon = {
-                            if (isCartTab && cartItemCount > 0) {
-                                BadgedBox(
-                                    badge = {
-                                        Badge(
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                        ) {
-                                            Text(text = cartItemCount.toString())
+                        NavigationBarItem(
+                            icon = {
+                                if (isCartTab && cartItemCount > 0) {
+                                    BadgedBox(
+                                        badge = {
+                                            Badge(
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                            ) {
+                                                Text(text = cartItemCount.toString())
+                                            }
                                         }
+                                    ) {
+                                        Icon(
+                                            screen.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(22.dp)
+                                        )
                                     }
-                                ) {
+                                } else {
                                     Icon(
                                         screen.icon,
                                         contentDescription = null,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
-                            } else {
-                                Icon(
-                                    screen.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(22.dp)
+                            },
+                            label = {
+                                Text(
+                                    screen.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            }
-                        },
-                        label = {
-                            Text(
-                                screen.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
-                        alwaysShowLabel = true,
-                        onClick = {
-                            val isAlreadySelected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
+                            },
+                            selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
+                            alwaysShowLabel = true,
+                            onClick = {
+                                val isAlreadySelected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
 
-                            if (isAlreadySelected && screen == HomeTabs.AllTales) {
-                                // If already on Home tab and not at feed screen, pop to feed
-                                if (currentDestination?.route != AppDestination.FEED_SCREEN) {
-                                    tabNavController.navigate(AppDestination.FEED_SCREEN) {
-                                        popUpTo(AppDestination.FEED_SCREEN) { inclusive = true }
+                                if (isAlreadySelected && screen == HomeTabs.AllTales) {
+                                    // If already on Home tab and not at feed screen, pop to feed
+                                    if (currentDestination?.route != AppDestination.FEED_SCREEN) {
+                                        tabNavController.navigate(AppDestination.FEED_SCREEN) {
+                                            popUpTo(AppDestination.FEED_SCREEN) { inclusive = true }
+                                        }
+                                    }
+                                } else {
+                                    // Navigate to the tab
+                                    tabNavController.navigate(screen.route) {
+                                        popUpTo(tabNavController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
                                     }
                                 }
-                            } else {
-                                // Navigate to the tab
-                                tabNavController.navigate(screen.route) {
-                                    popUpTo(tabNavController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            }
-                        },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                            },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                            )
                         )
-                    )
+                    }
                 }
             }
         }
-    ) { innerPadding ->
+    ) {
         NavHost(
             navController = tabNavController,
             startDestination = HomeTabs.AllTales.route,
+            enterTransition = { fadeIn(tween(190)) },
+            exitTransition = { fadeOut(tween(140)) }
         ) {
             navigation(
                 startDestination = AppDestination.FEED_SCREEN,

@@ -1,120 +1,97 @@
 package com.taleweaver.app.core.components
 
-import androidx.compose.animation.core.*
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
-/**
- * Book page turning animation for loading states
- * Represents pages flipping in a book-like manner
- */
+private val leftPage = PathParser()
+    .parsePathString("M12,29 C25,26 38,30 48,37 L48,77 C37,70 25,67 12,71 Z")
+    .toPath()
+private val rightPage = PathParser()
+    .parsePathString("M52,37 C62,30 75,26 88,29 L88,71 C75,67 63,70 52,77 Z")
+    .toPath()
+private val bookmark = PathParser()
+    .parsePathString("M72,28 L81,28 L81,47 L76.5,43 L72,47 Z")
+    .toPath()
+
+@Composable
+internal fun BookPageMark(
+    paper: Color,
+    accent: Color,
+    progress: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val leaf = remember { Path() }
+    Canvas(modifier) {
+        val unit = size.minDimension / 100f
+        scale(unit, pivot = Offset.Zero) {
+            drawPath(leftPage, paper)
+            drawPath(rightPage, paper, alpha = 0.88f)
+            drawPath(bookmark, accent)
+
+            val turn = progress()
+            if (turn > 0f && turn < 1f) {
+                val angle = turn * Math.PI
+                val fold = (36 * cos(angle)).toFloat()
+                val lift = (14 * sin(angle)).toFloat()
+                leaf.apply {
+                    rewind()
+                    moveTo(50f, 38f)
+                    quadraticTo(50f + fold * 0.55f, 25f - lift, 50f + fold, 29f - lift)
+                    lineTo(50f + fold, 70f - lift)
+                    quadraticTo(50f + fold * 0.55f, 65f - lift, 50f, 77f)
+                    close()
+                }
+                drawPath(leaf, accent, alpha = (sin(angle) * 0.95).toFloat())
+            }
+        }
+    }
+}
+
 @Composable
 fun BookPageLoadingAnimation(
     modifier: Modifier = Modifier,
     size: Dp = 24.dp,
     color: Color = MaterialTheme.colorScheme.primary
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "bookPageAnimation")
-
-    // Page flip animation - cycles through 0 to 360 degrees
-    val rotation by infiniteTransition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "bookPageTurn")
+    val cycle by transition.animateFloat(
         initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "rotation"
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1_150, easing = LinearEasing)),
+        label = "pageTurnProgress"
     )
 
-    // Page curl effect - creates a wave-like motion
-    val curlPhase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 2f * Math.PI.toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "curlPhase"
-    )
-
-    Canvas(modifier = modifier.size(size)) {
-        val canvasWidth = this.size.width
-        val canvasHeight = this.size.height
-        val centerX = canvasWidth / 2
-        val centerY = canvasHeight / 2
-
-        // Draw 3 pages with different opacities and rotations
-        for (i in 0 until 3) {
-            val pageRotation = rotation + (i * 120f)
-            val opacity = 1f - (i * 0.3f)
-            val pageColor = color.copy(alpha = opacity)
-
-            rotate(pageRotation, pivot = Offset(centerX, centerY)) {
-                drawBookPage(
-                    color = pageColor,
-                    curlPhase = curlPhase,
-                    pageIndex = i
-                )
-            }
+    BookPageMark(
+        paper = color,
+        accent = color.copy(alpha = 0.68f),
+        progress = { FastOutSlowInEasing.transform((cycle / 0.7f).coerceAtMost(1f)) },
+        modifier = modifier.size(size).semantics {
+            progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
         }
-    }
-}
-
-private fun DrawScope.drawBookPage(
-    color: Color,
-    curlPhase: Float,
-    pageIndex: Int
-) {
-    val canvasWidth = size.width
-    val canvasHeight = size.height
-    val centerX = canvasWidth / 2
-    val centerY = canvasHeight / 2
-
-    val pageWidth = canvasWidth * 0.4f
-    val pageHeight = canvasHeight * 0.6f
-
-    // Calculate curl effect
-    val curlAmount = sin(curlPhase + pageIndex * 0.5f) * 0.15f
-
-    // Draw left page
-    val leftPagePath = Path().apply {
-        moveTo(centerX - pageWidth, centerY - pageHeight / 2)
-        lineTo(centerX - curlAmount * pageWidth, centerY)
-        lineTo(centerX - pageWidth, centerY + pageHeight / 2)
-        close()
-    }
-    drawPath(leftPagePath, color)
-
-    // Draw right page (with curl)
-    val rightPagePath = Path().apply {
-        moveTo(centerX + curlAmount * pageWidth, centerY)
-        lineTo(centerX + pageWidth, centerY - pageHeight / 2)
-        lineTo(centerX + pageWidth, centerY + pageHeight / 2)
-        close()
-    }
-    drawPath(rightPagePath, color.copy(alpha = color.alpha * 0.7f))
-
-    // Draw spine
-    drawLine(
-        color = color,
-        start = Offset(centerX, centerY - pageHeight / 2),
-        end = Offset(centerX, centerY + pageHeight / 2),
-        strokeWidth = 2f
     )
 }
 
