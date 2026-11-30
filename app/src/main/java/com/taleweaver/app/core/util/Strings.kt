@@ -11,6 +11,7 @@ object Strings {
     // ============== Screen Titles ==============
     object Titles {
         const val FEED = "Discover"
+        const val LATEST_LISTINGS = "Latest listings"
         const val SEARCH = "Explore"
         const val SELL = "Pass it on"
         const val ACCOUNT = "Reader's corner"
@@ -41,6 +42,7 @@ object Strings {
         const val FETCH_BOOK_DETAILS = "Fetch Book Details"
         const val ADD = "Add"
         const val RETRY = "Retry"
+        const val CLEAR_FILTER = "Clear filter"
         const val GRANT_PERMISSION = "Grant Permission"
         const val VIEW_ALL = "View All"
         const val EDIT = "Edit"
@@ -206,7 +208,7 @@ object Strings {
 
     // ============== Empty States ==============
     object EmptyStates {
-        const val NO_LISTINGS = "No books available nearby right now\nCheck back soon for new arrivals!"
+        const val NO_LISTINGS = "No listings found."
         const val NO_NEARBY_LISTINGS = "No books found in your area"
         const val NO_USER_LISTINGS = "Start sharing your books with the community"
         const val NO_PURCHASES = "Your reading journey starts here"

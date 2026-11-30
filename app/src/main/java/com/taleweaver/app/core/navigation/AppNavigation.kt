@@ -43,6 +43,7 @@ import authNavGraph
 import com.taleweaver.app.core.util.ApiResult
 import com.taleweaver.app.home.presentation.HomeScreen
 import com.taleweaver.app.splash.domain.usecases.AuthState
+import com.taleweaver.app.ui.theme.LightPrimary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -129,8 +130,7 @@ private fun SplashScreen(onDone: () -> Unit) {
         onDone()
     }
 
-    // Derive all splash colors from the active theme's primary so light/dark both look right
-    val primary = MaterialTheme.colorScheme.primary
+    val primary = LightPrimary
     val gradientTop = lerp(primary, Color.Black, 0.28f)
     val bookCoverColor = lerp(primary, Color.Black, 0.55f)
     val spineColor = lerp(primary, Color.Black, 0.65f)

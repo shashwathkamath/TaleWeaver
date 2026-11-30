@@ -3,9 +3,12 @@ package com.taleweaver.app.genres.presentation.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -21,13 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.taleweaver.app.genres.domain.model.Genre
 import com.taleweaver.app.genres.domain.model.GenreWithCount
 import com.taleweaver.app.genres.domain.util.GenrePopularityHelper
 import kotlinx.coroutines.launch
-import androidx.core.graphics.toColorInt
 
 /**
  * Horizontal scrollable row of genre filter chips
@@ -60,7 +61,7 @@ fun GenreFilterRow(
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)
     ) {
         items(
             items = topGenres,
@@ -111,7 +112,7 @@ private fun GenreFilterChip(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val chipColor = parseColor(genre.color)
+    val colors = MaterialTheme.colorScheme
 
     FilterChip(
         selected = isSelected,
@@ -119,29 +120,34 @@ private fun GenreFilterChip(
         label = {
             Text(
                 text = genre.displayName,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.labelLarge
             )
         },
-        modifier = modifier,
-        colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = chipColor.copy(alpha = 0.3f),
-            selectedLabelColor = chipColor,
-            containerColor = MaterialTheme.colorScheme.surface,
-            labelColor = MaterialTheme.colorScheme.onSurface
-        ),
-        border = if (isSelected) {
-            FilterChipDefaults.filterChipBorder(
-                enabled = true,
-                selected = true,
-                borderColor = chipColor,
-                selectedBorderColor = chipColor
-            )
+        leadingIcon = if (isSelected) {
+            {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                )
+            }
         } else {
-            FilterChipDefaults.filterChipBorder(
-                enabled = true,
-                selected = false
-            )
-        }
+            null
+        },
+        modifier = modifier,
+        shape = CircleShape,
+        colors = FilterChipDefaults.filterChipColors(
+            selectedContainerColor = colors.primaryContainer,
+            selectedLabelColor = colors.onPrimaryContainer,
+            selectedLeadingIconColor = colors.onPrimaryContainer,
+            containerColor = colors.surface,
+            labelColor = colors.onSurfaceVariant
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = isSelected,
+            borderColor = colors.outlineVariant
+        )
     )
 }
 
@@ -169,21 +175,11 @@ private fun MoreGenresChip(
             )
         },
         modifier = modifier,
+        shape = CircleShape,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = MaterialTheme.colorScheme.surface,
-            labelColor = MaterialTheme.colorScheme.onSurface,
-            iconColor = MaterialTheme.colorScheme.onSurface
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            iconColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     )
-}
-
-/**
- * Parse hex color string to Compose Color
- */
-private fun parseColor(hexColor: String): Color {
-    return try {
-        Color(hexColor.toColorInt())
-    } catch (e: IllegalArgumentException) {
-        Color.Gray
-    }
 }

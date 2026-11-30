@@ -13,14 +13,14 @@ val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
 
     // Small - For small buttons, small cards
-    small = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(10.dp),
 
     // Medium - For cards, dialogs, text fields
-    medium = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
 
     // Large - For bottom sheets, large cards
-    large = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
 
     // Extra Large - For modal sheets, large containers
-    extraLarge = RoundedCornerShape(24.dp)
+    extraLarge = RoundedCornerShape(28.dp)
 )

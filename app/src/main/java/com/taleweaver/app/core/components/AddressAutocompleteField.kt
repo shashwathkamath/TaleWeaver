@@ -1,6 +1,5 @@
 package com.taleweaver.app.core.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,8 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -75,8 +72,10 @@ fun AddressAutocompleteField(
     LaunchedEffect(Unit) {
         try {
             if (!Places.isInitialized()) {
-                Timber.d("Initializing Places API with key: ${BuildConfig.MAPS_API_KEY.take(10)}...")
-                Places.initialize(context, BuildConfig.MAPS_API_KEY)
+                Places.initializeWithNewPlacesApiEnabled(
+                    context.applicationContext,
+                    BuildConfig.MAPS_API_KEY
+                )
             }
             placesClient = Places.createClient(context)
             Timber.d("Places API initialized successfully")

@@ -1,24 +1,27 @@
 package com.taleweaver.app.home.feed.presentation.components
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.clickable
+import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -29,9 +32,8 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.home.feed.domain.model.BookCondition
-import com.taleweaver.app.home.feed.domain.model.BookGenre
 import com.taleweaver.app.home.feed.domain.model.Listing
-import com.taleweaver.app.home.feed.domain.model.ListingStatus
+import com.taleweaver.app.ui.theme.TaleWeaverTheme
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -40,98 +42,123 @@ fun ListingItem(
     onListingClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     isOwnListing: Boolean = false
-){
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable { onListingClick(listing.id) },
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background)
+) {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    Surface(
+        onClick = { onListingClick(listing.id) },
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outlineVariant)
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(listing.primaryImageUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = Strings.ContentDescriptions.coverImage(listing.title),
+        Column {
+            Box(
                 modifier = Modifier
-                    .size(width = 80.dp, height = 120.dp)
-                    .clip(MaterialTheme.shapes.small),
-                contentScale = ContentScale.Crop,
-//                // Add a placeholder in case the URL is null or loading
-//                error = { /* You can show a placeholder drawable here */ },
-//                placeholder = { /* You can show a placeholder drawable here */ }
-            )
-            Spacer(modifier = Modifier.width(16.dp))
+                    .fillMaxWidth()
+                    .aspectRatio(0.8f)
+                    .background(colors.surfaceContainerHigh),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = colors.primaryContainer,
+                    contentColor = colors.onPrimaryContainer
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoStories,
+                        contentDescription = null,
+                        modifier = Modifier.padding(16.dp).size(28.dp)
+                    )
+                }
+
+                listing.primaryImageUrl?.let { url ->
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(url)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = Strings.ContentDescriptions.coverImage(listing.title),
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+            }
             Column(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
                     text = listing.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = typography.titleMedium,
+                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = Strings.Formats.byAuthor(listing.author),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = if (isOwnListing) Strings.Labels.YOU else Strings.Formats.sellerUsername(listing.sellerUsername),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = if (isOwnListing) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (isOwnListing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+                    text = if (isOwnListing) Strings.Labels.YOU
+                        else Strings.Formats.sellerUsername(listing.sellerUsername),
+                    style = typography.bodySmall,
+                    color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
+                FlowRow(
+                    modifier = Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = String.format("$%.2f", listing.price),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = colors.primary
                     )
-                    Text(
-                        text = listing.condition.displayName,
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = colors.secondaryContainer,
+                        contentColor = colors.onSecondaryContainer
+                    ) {
+                        Text(
+                            text = listing.condition.displayName,
+                            style = typography.labelSmall,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Light", widthDp = 168, showBackground = true)
+@Preview(
+    name = "Dark",
+    widthDp = 168,
+    showBackground = true,
+    uiMode = Configuration.UI_MODE_NIGHT_YES
+)
 @Composable
 fun ListingItemPreview() {
-    val dummyListing = Listing(
-        id = "123",
-        title = "The Name of the Wind",
-        author = "Patrick Rothfuss",
-        price = 12.50,
-        condition = BookCondition.USED,
-        genres = listOf(BookGenre.FANTASY),
-        //coverImageUrls = listOf("https://example.com/image.jpg"),
-        sellerUsername = "BookwormReader",
-        status = ListingStatus.AVAILABLE,
-    )
-    ListingItem(listing = dummyListing, onListingClick = {})
+    TaleWeaverTheme {
+        ListingItem(
+            listing = Listing(
+                id = "123",
+                title = "The Name of the Wind",
+                author = "Patrick Rothfuss",
+                price = 12.50,
+                condition = BookCondition.USED,
+                sellerUsername = "BookwormReader"
+            ),
+            onListingClick = {}
+        )
+    }
 }

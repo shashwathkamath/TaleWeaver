@@ -2,67 +2,76 @@ package com.taleweaver.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// TaleWeaver — Warm Coastal Bookshop Palette
-// Breezy, chill and engaging for all ages
-
-// Light Theme
-val LightPrimary = Color(0xFF3D8B9E)          // Ocean teal
+// Paper and aubergine
+val LightPrimary = Color(0xFF523650)
 val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFCEEBF3)  // Pale teal
-val LightOnPrimaryContainer = Color(0xFF001F26)
-
-val LightSecondary = Color(0xFFD4714A)         // Warm terracotta
+val LightPrimaryContainer = Color(0xFFF0DDEF)
+val LightOnPrimaryContainer = Color(0xFF392338)
+val LightSecondary = Color(0xFF735020)
 val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFFFDDD1) // Soft peach
-val LightOnSecondaryContainer = Color(0xFF3A1200)
-
-val LightTertiary = Color(0xFF5E8A61)          // Sage green
+val LightSecondaryContainer = Color(0xFFF8E8C9)
+val LightOnSecondaryContainer = Color(0xFF412900)
+val LightTertiary = Color(0xFF3F6656)
 val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFCCEDCE)  // Mint
-val LightOnTertiaryContainer = Color(0xFF042808)
+val LightTertiaryContainer = Color(0xFFDDEDE3)
+val LightOnTertiaryContainer = Color(0xFF203C30)
+val LightBackground = Color(0xFFF8F4EE)
+val LightOnBackground = Color(0xFF252023)
+val LightSurface = Color(0xFFFFFCF7)
+val LightOnSurface = Color(0xFF252023)
+val LightSurfaceVariant = Color(0xFFEFE7E4)
+val LightOnSurfaceVariant = Color(0xFF554B51)
+val LightOutline = Color(0xFF84777E)
+val LightOutlineVariant = Color(0xFFE0D5D4)
+val LightSurfaceDim = Color(0xFFE9E0DE)
+val LightSurfaceBright = Color(0xFFFFFCF7)
+val LightSurfaceContainerLowest = Color(0xFFFFFFFF)
+val LightSurfaceContainerLow = Color(0xFFFBF7F1)
+val LightSurfaceContainer = Color(0xFFF5EEEB)
+val LightSurfaceContainerHigh = Color(0xFFF0E8E6)
+val LightSurfaceContainerHighest = Color(0xFFEBE2E1)
+val LightInverseSurface = Color(0xFF352D34)
+val LightInverseOnSurface = Color(0xFFF8EFF4)
+val LightInversePrimary = Color(0xFFE2BCDF)
 
 val LightError = Color(0xFFBA1A1A)
 val LightErrorContainer = Color(0xFFFFDAD6)
 val LightOnError = Color(0xFFFFFFFF)
 val LightOnErrorContainer = Color(0xFF410002)
 
-val LightBackground = Color(0xFFF7F3EE)        // Warm cream
-val LightOnBackground = Color(0xFF1E1B17)       // Warm near-black
-val LightSurface = Color(0xFFFFFBF5)            // Warm white
-val LightOnSurface = Color(0xFF1E1B17)
-val LightSurfaceVariant = Color(0xFFEDE8E2)     // Warm light gray
-val LightOnSurfaceVariant = Color(0xFF4D4742)
-
-val LightOutline = Color(0xFF9E9187)
-val LightOutlineVariant = Color(0xFFD0C9C2)
-
-// Dark Theme
-val DarkPrimary = Color(0xFF6EC8D9)            // Rich teal (consistent with light theme identity)
-val DarkOnPrimary = Color(0xFF003641)
-val DarkPrimaryContainer = Color(0xFF2B6F7F)
-val DarkOnPrimaryContainer = Color(0xFFCEEBF3)
-
-val DarkSecondary = Color(0xFFF4A882)          // Warm peach
-val DarkOnSecondary = Color(0xFF5C2007)
-val DarkSecondaryContainer = Color(0xFF7D3A22)
-val DarkOnSecondaryContainer = Color(0xFFFFDDD1)
-
-val DarkTertiary = Color(0xFFA8CFA9)           // Soft sage
-val DarkOnTertiary = Color(0xFF163918)
-val DarkTertiaryContainer = Color(0xFF2E5F30)
-val DarkOnTertiaryContainer = Color(0xFFCCEDCE)
+// Ink and soft orchid
+val DarkPrimary = Color(0xFFE2BCDF)
+val DarkOnPrimary = Color(0xFF392338)
+val DarkPrimaryContainer = Color(0xFF543950)
+val DarkOnPrimaryContainer = Color(0xFFF7E2F4)
+val DarkSecondary = Color(0xFFE9C48D)
+val DarkOnSecondary = Color(0xFF422B0D)
+val DarkSecondaryContainer = Color(0xFF523D23)
+val DarkOnSecondaryContainer = Color(0xFFF9E4BF)
+val DarkTertiary = Color(0xFFAED0BC)
+val DarkOnTertiary = Color(0xFF1E382D)
+val DarkTertiaryContainer = Color(0xFF2E4A3D)
+val DarkOnTertiaryContainer = Color(0xFFD7EDE0)
+val DarkBackground = Color(0xFF1B171B)
+val DarkOnBackground = Color(0xFFF4EAF0)
+val DarkSurface = Color(0xFF211C21)
+val DarkOnSurface = Color(0xFFF4EAF0)
+val DarkSurfaceVariant = Color(0xFF362E36)
+val DarkOnSurfaceVariant = Color(0xFFDACBD4)
+val DarkOutline = Color(0xFFA6949F)
+val DarkOutlineVariant = Color(0xFF514450)
+val DarkSurfaceDim = Color(0xFF1B171B)
+val DarkSurfaceBright = Color(0xFF3F343E)
+val DarkSurfaceContainerLowest = Color(0xFF161216)
+val DarkSurfaceContainerLow = Color(0xFF251F25)
+val DarkSurfaceContainer = Color(0xFF2C242C)
+val DarkSurfaceContainerHigh = Color(0xFF342B34)
+val DarkSurfaceContainerHighest = Color(0xFF3C323C)
+val DarkInverseSurface = Color(0xFFF4EAF0)
+val DarkInverseOnSurface = Color(0xFF352D34)
+val DarkInversePrimary = Color(0xFF523650)
 
 val DarkError = Color(0xFFFFB4AB)
 val DarkErrorContainer = Color(0xFF93000A)
 val DarkOnError = Color(0xFF690005)
 val DarkOnErrorContainer = Color(0xFFFFDAD6)
-
-val DarkBackground = Color(0xFF161311)         // Warm dark
-val DarkOnBackground = Color(0xFFEBE5DE)
-val DarkSurface = Color(0xFF1E1B17)            // Warm dark surface
-val DarkOnSurface = Color(0xFFEBE5DE)
-val DarkSurfaceVariant = Color(0xFF2C2A27)
-val DarkOnSurfaceVariant = Color(0xFFD0C9C2)
-
-val DarkOutline = Color(0xFF8E8278)
-val DarkOutlineVariant = Color(0xFF4D4742)

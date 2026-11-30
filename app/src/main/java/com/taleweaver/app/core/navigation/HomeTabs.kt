@@ -1,11 +1,10 @@
 package com.taleweaver.app.core.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Camera
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 
@@ -16,26 +15,26 @@ sealed class HomeTabs(
 ) {
     object AllTales : HomeTabs(
         "all_listings",
-        "Listings",
-        Icons.Filled.Home
+        "Discover",
+        Icons.Filled.AutoStories
     )
 
     object SearchBooks : HomeTabs(
         "search",
-        "search",
+        "Search",
         Icons.Filled.Search
     )
 
     object CreateTale : HomeTabs(
         "create_listing",
         "Sell",
-        Icons.Filled.Camera
+        Icons.Filled.AddCircleOutline
     )
 
     object Settings : HomeTabs(
         "my_account",
         "Account",
-        Icons.Filled.Settings
+        Icons.Filled.PersonOutline
     )
 
     object Cart : HomeTabs(

@@ -1,18 +1,15 @@
 package com.taleweaver.app.login.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -23,19 +20,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,6 +46,7 @@ import com.taleweaver.app.core.components.TaleWeaverTextField
 import com.taleweaver.app.core.components.TopBars.AppBarType
 import com.taleweaver.app.core.navigation.NavigationEvent
 import com.taleweaver.app.core.util.Strings
+import com.taleweaver.app.ui.theme.TaleWeaverTheme
 
 @Composable
 fun LoginScreen(
@@ -98,116 +98,133 @@ internal fun LoginScreenContent(
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
+    val colors = MaterialTheme.colorScheme
 
-    Column(modifier = modifier.fillMaxSize()) {
-        // Hero section
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primary)
-                .padding(horizontal = 32.dp)
-                .padding(top = 56.dp, bottom = 48.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.AutoStories,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(64.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = Strings.Titles.TALE_WEAVER,
-                style = MaterialTheme.typography.displayMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = Strings.Messages.WELCOME_BACK,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
-                textAlign = TextAlign.Center
-            )
-        }
-
-        // Form section
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .background(MaterialTheme.colorScheme.background)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(top = 32.dp, bottom = 32.dp)
-        ) {
-            TaleWeaverTextField(
-                value = email,
-                onValueChange = { onEvent(LoginUiEvent.OnEmailChange(it)) },
-                label = Strings.Labels.EMAIL,
-                leadingIcon = Icons.Default.Email,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        focusManager.clearFocus()
-                        onEvent(LoginUiEvent.SendCodeButtonPress)
-                    }
-                )
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = "We'll send a one-time code to your inbox — no password needed.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(36.dp))
-
-            TaleWeaverButton(
-                onClick = { onEvent(LoginUiEvent.SendCodeButtonPress) },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = isButtonEnabled && !isLoading,
-                variant = ButtonVariant.Primary
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (isLoading) {
-                    BookPageLoadingAnimation(size = 24.dp, color = MaterialTheme.colorScheme.onPrimary)
-                } else {
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = colors.primaryContainer,
+                    contentColor = colors.onPrimaryContainer
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AutoStories,
+                        contentDescription = null,
+                        modifier = Modifier.padding(18.dp).size(30.dp)
+                    )
+                }
+                Text(
+                    text = Strings.Titles.TALE_WEAVER,
+                    style = MaterialTheme.typography.displaySmall,
+                    color = colors.onBackground
+                )
+                Text(
+                    text = Strings.Messages.WELCOME_BACK,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant
+                )
+            }
+
+            Surface(
+                shape = MaterialTheme.shapes.extraLarge,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outlineVariant)
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    TaleWeaverTextField(
+                        value = email,
+                        onValueChange = { onEvent(LoginUiEvent.OnEmailChange(it)) },
+                        label = Strings.Labels.EMAIL,
+                        leadingIcon = Icons.Default.Email,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = {
+                                focusManager.clearFocus()
+                                onEvent(LoginUiEvent.SendCodeButtonPress)
+                            }
+                        )
+                    )
+
                     Text(
-                        "Send Code",
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "We'll send a one-time code to your inbox.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
+
+                    TaleWeaverButton(
+                        onClick = { onEvent(LoginUiEvent.SendCodeButtonPress) },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = isButtonEnabled && !isLoading,
+                        variant = ButtonVariant.Primary
+                    ) {
+                        if (isLoading) {
+                            BookPageLoadingAnimation(
+                                size = 24.dp,
+                                color = colors.onSurfaceVariant
+                            )
+                        } else {
+                            Text(
+                                text = "Send code",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = Strings.Messages.NEW_TO_TALEWEAVER,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                TextButton(onClick = onNavigateToSignUp) {
+                    Text(
+                        text = Strings.Buttons.CREATE_ACCOUNT,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = Strings.Messages.NEW_TO_TALEWEAVER,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.size(4.dp))
-                Text(
-                    text = Strings.Buttons.CREATE_ACCOUNT,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onNavigateToSignUp)
-                )
-            }
+@Preview(name = "Sign in", widthDp = 390, heightDp = 740, showBackground = true)
+@Composable
+private fun LoginScreenPreview() {
+    TaleWeaverTheme {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            LoginScreenContent(
+                email = "reader@example.com",
+                isLoading = false,
+                isButtonEnabled = true,
+                onEvent = {},
+                onNavigateToSignUp = {}
+            )
         }
     }
 }

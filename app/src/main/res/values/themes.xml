@@ -3,10 +3,10 @@
 
     <style name="Theme.TaleWeaver" parent="android:Theme.Material.Light.NoActionBar" />
 
-    <!-- Plain teal background only — no icon. The system splash is a brief
+    <!-- Plain aubergine background only — no icon. The system splash is a brief
          colour flash that fades into the Compose BookCanvas animation. -->
     <style name="Theme.TaleWeaver.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#3D8B9E</item>
+        <item name="windowSplashScreenBackground">#523650</item>
         <item name="postSplashScreenTheme">@style/Theme.TaleWeaver</item>
     </style>
 

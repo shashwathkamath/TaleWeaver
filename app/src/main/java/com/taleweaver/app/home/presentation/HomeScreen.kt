@@ -2,14 +2,17 @@ package com.taleweaver.app.home.presentation
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -31,9 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -87,8 +91,8 @@ fun HomeScreen(
         }
     }
 
-    // Adjust tab bar height based on number of tabs
-    val tabBarHeight = if (tabs.size > 4) 64.dp else 56.dp
+    val tabBarHeight = 68.dp
+    val tabBarShape = RoundedCornerShape(28.dp)
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -124,24 +128,27 @@ fun HomeScreen(
     val navigationBarPadding =
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // Add base padding + system navigation bar padding
-    val bottomPadding = 24.dp + navigationBarPadding
+    val bottomPadding = 12.dp + navigationBarPadding
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             NavigationBar(
                 modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentWidth()
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
                     .offset(y = tabBarOffset)
                     .padding(horizontal = 16.dp)
                     .padding(bottom = bottomPadding)
                     .height(tabBarHeight)
-                    .shadow(
-                        elevation = 4.dp,
-                        shape = RoundedCornerShape(28.dp)
-                    )
-                    .clip(RoundedCornerShape(28.dp)),
-                containerColor = MaterialTheme.colorScheme.background,
-                contentColor = MaterialTheme.colorScheme.primary,
+                    .shadow(6.dp, tabBarShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, tabBarShape)
+                    .clip(tabBarShape),
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
                 windowInsets = WindowInsets(0, 0, 0, 0),
                 tonalElevation = 0.dp
             ) {
@@ -157,7 +164,10 @@ fun HomeScreen(
                             if (isCartTab && cartItemCount > 0) {
                                 BadgedBox(
                                     badge = {
-                                        Badge {
+                                        Badge(
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                        ) {
                                             Text(text = cartItemCount.toString())
                                         }
                                     }
@@ -165,22 +175,24 @@ fun HomeScreen(
                                     Icon(
                                         screen.icon,
                                         contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 }
                             } else {
                                 Icon(
                                     screen.icon,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         },
                         label = {
                             Text(
                                 screen.label,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                maxLines = 1
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         },
                         selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true,
@@ -207,7 +219,7 @@ fun HomeScreen(
                             }
                         },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
+                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
                             unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
