@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apartment
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.MaterialTheme
@@ -20,7 +19,6 @@ import com.taleweaver.app.order.domain.model.Address
 /**
  * Comprehensive address input component
  * Includes:
- * - Unit Number
  * - Address Line 1 (with autocomplete)
  * - Address Line 2
  * - Phone Number (optional)
@@ -33,18 +31,6 @@ fun ComprehensiveAddressInput(
     showPhoneField: Boolean = true
 ) {
     Column(modifier = modifier) {
-        // Unit/Apartment Number
-        TaleWeaverTextField(
-            value = address.unitNumber,
-            onValueChange = { onAddressChange(address.copy(unitNumber = it)) },
-            label = "Unit/Apartment Number",
-            leadingIcon = Icons.Default.Apartment,
-            placeholder = "e.g., Apt 4B, Unit 205",
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
         // Address Line 1 (with autocomplete)
         Text(
             text = "Street Address",
@@ -82,7 +68,7 @@ fun ComprehensiveAddressInput(
             onValueChange = { onAddressChange(address.copy(addressLine2 = it)) },
             label = "Address Line 2 (Optional)",
             leadingIcon = Icons.Default.Home,
-            placeholder = "Area, locality, neighborhood",
+            placeholder = "Apt, suite, or neighborhood",
             modifier = Modifier.fillMaxWidth()
         )
 

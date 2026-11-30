@@ -11,7 +11,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.components.ButtonVariant
 import com.taleweaver.app.core.components.FloatingSearchBar
 import com.taleweaver.app.core.components.TaleWeaverButton
@@ -33,7 +34,6 @@ import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.genres.presentation.components.GenreFilterRow
 import com.taleweaver.app.home.search.presentation.SearchEvent
 import com.taleweaver.app.home.search.presentation.SearchScreenState
-import timber.log.Timber
 
 @Composable
 internal fun PermissionGrantedContent(
@@ -56,7 +56,7 @@ internal fun PermissionGrantedContent(
                     onEvent(SearchEvent.OnQueryChanged(query))
                 },
                 onSearch = {
-                    onEvent(SearchEvent.OnQueryChanged(searchQuery))
+                    onEvent(SearchEvent.OnSearch(searchQuery))
                 },
                 placeholder = Strings.Placeholders.SEARCH_NEARBY
             )
@@ -72,7 +72,10 @@ internal fun PermissionGrantedContent(
 
             Box(modifier = Modifier.fillMaxSize()) {
                 when (state) {
-                    is SearchScreenState.Loading -> Unit
+                    is SearchScreenState.Loading -> BookLoadingIndicator(
+                        label = Strings.Loading.SEARCHING_BOOKS,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
 
                     is SearchScreenState.Error -> {
                         Column(
@@ -90,14 +93,19 @@ internal fun PermissionGrantedContent(
                             )
                             TaleWeaverButton(
                                 text = Strings.Buttons.RETRY,
-                                onClick = { Timber.d("Retry button clicked") },
+                                onClick = { onEvent(SearchEvent.OnSearch(searchQuery)) },
                                 variant = ButtonVariant.Primary
                             )
                         }
                     }
 
                     is SearchScreenState.Success -> {
-                        if (state.listings.isEmpty()) {
+                        if (state.isSearching && state.listings.isEmpty()) {
+                            BookLoadingIndicator(
+                                label = Strings.Loading.SEARCHING_BOOKS,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        } else if (state.listings.isEmpty()) {
                             Text(
                                 text = Strings.EmptyStates.NO_NEARBY_LISTINGS,
                                 style = MaterialTheme.typography.bodyLarge,
@@ -121,7 +129,7 @@ internal fun PermissionGrantedContent(
                                         onClick = { onListingClick(listing.id) }
                                     )
                                 }
-                                if (state.hasMorePages) {
+                                if (state.hasMorePages && !state.isSearching) {
                                     item(span = { GridItemSpan(2) }) {
                                         Box(
                                             modifier = Modifier
@@ -130,9 +138,25 @@ internal fun PermissionGrantedContent(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             if (state.isLoadingMore) {
-                                                CircularProgressIndicator(
-                                                    color = MaterialTheme.colorScheme.primary
-                                                )
+                                                BookLoadingIndicator(label = Strings.Loading.MORE_BOOKS)
+                                            } else if (state.paginationError != null) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                                ) {
+                                                    Text(
+                                                        text = state.paginationError,
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                    TaleWeaverButton(
+                                                        text = Strings.Buttons.RETRY,
+                                                        onClick = { onEvent(SearchEvent.OnLoadMore) },
+                                                        variant = ButtonVariant.Text
+                                                    )
+                                                }
                                             } else {
                                                 LaunchedEffect(Unit) {
                                                     onEvent(SearchEvent.OnLoadMore)
@@ -142,6 +166,14 @@ internal fun PermissionGrantedContent(
                                     }
                                 }
                             }
+                        }
+
+                        if (state.isSearching && state.listings.isNotEmpty()) {
+                            LinearProgressIndicator(
+                                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                            )
                         }
 
                         RadiusSelector(

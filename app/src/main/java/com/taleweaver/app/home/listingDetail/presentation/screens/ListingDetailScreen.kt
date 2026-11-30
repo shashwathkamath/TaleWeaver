@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +24,7 @@ import com.taleweaver.app.home.listingDetail.presentation.ListingDetailState
 import com.taleweaver.app.home.listingDetail.presentation.ListingDetailViewModel
 import com.taleweaver.app.core.components.TaleWeaverScaffold
 import com.taleweaver.app.core.components.TopBars.AppBarType
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.home.listingDetail.presentation.components.ListingDetails
 
@@ -81,7 +81,7 @@ private fun ListingDetailContent(
         ) {
             when {
                 uiState.isLoading -> {
-                    CircularProgressIndicator()
+                    BookLoadingIndicator(label = Strings.Loading.BOOK_DETAILS)
                 }
 
                 uiState.error != null -> {

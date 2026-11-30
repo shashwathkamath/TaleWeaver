@@ -183,6 +183,8 @@ object Strings {
     // ============== Error Messages ==============
     object Errors {
         const val UNKNOWN = "An unknown error occurred"
+        const val SEARCH_UNREACHABLE = "Search is temporarily unavailable. Please try again shortly."
+        const val SEARCH_FAILED = "Couldn’t load search results. Please try again."
         const val FAILED = "Failed"
         const val PROFILE_LOAD_FAILED = "Could not load profile."
         const val LOGOUT_FAILED = "Logout failed"
@@ -204,6 +206,13 @@ object Strings {
         const val PHOTO_UPLOAD_FAILED = "Failed to upload photo"
         const val INVALID_ADDRESS = "Could not find this location. Please enter a valid city or area name."
         const val ADDRESS_VALIDATION_FAILED = "Unable to validate address. Please check your internet connection and try again."
+    }
+
+    object Loading {
+        const val BOOKS = "Loading books…"
+        const val MORE_BOOKS = "Loading more books…"
+        const val SEARCHING_BOOKS = "Searching for books…"
+        const val BOOK_DETAILS = "Loading book details…"
     }
 
     // ============== Empty States ==============

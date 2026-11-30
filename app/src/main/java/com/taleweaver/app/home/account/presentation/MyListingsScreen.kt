@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -36,6 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.taleweaver.app.core.components.TaleWeaverScaffold
 import com.taleweaver.app.core.components.TopBars.AppBarType
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.core.util.UiEvent
 import com.taleweaver.app.home.feed.domain.model.Listing
@@ -79,7 +79,7 @@ fun MyListingsScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BookLoadingIndicator(label = Strings.Loading.BOOKS)
                 }
             }
 

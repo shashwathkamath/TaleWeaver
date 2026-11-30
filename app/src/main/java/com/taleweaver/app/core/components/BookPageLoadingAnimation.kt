@@ -81,14 +81,14 @@ fun BookPageLoadingAnimation(
     val cycle by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1_150, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(tween(1_350, easing = LinearEasing)),
         label = "pageTurnProgress"
     )
 
     BookPageMark(
-        paper = color,
-        accent = color.copy(alpha = 0.68f),
-        progress = { FastOutSlowInEasing.transform((cycle / 0.7f).coerceAtMost(1f)) },
+        paper = color.copy(alpha = 0.78f),
+        accent = color,
+        progress = { FastOutSlowInEasing.transform((cycle / 0.6f).coerceAtMost(1f)) },
         modifier = modifier.size(size).semantics {
             progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
         }

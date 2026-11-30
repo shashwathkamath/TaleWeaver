@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -24,6 +23,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.taleweaver.app.core.components.TaleWeaverScaffold
 import com.taleweaver.app.core.components.TopBars.AppBarType
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.home.search.presentation.components.ListingGridItem
 
@@ -61,7 +61,7 @@ fun UserListingsScreen(
                         .padding(paddingValues),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BookLoadingIndicator(label = Strings.Loading.BOOKS)
                 }
             }
 

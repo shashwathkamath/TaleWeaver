@@ -1,14 +1,17 @@
 package com.taleweaver.app.home.search.data
 
 import com.taleweaver.app.core.util.ApiResult
+import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.home.search.data.dto.AlgoliaSearchRequest
 import com.taleweaver.app.home.search.data.dto.toListing
 import com.taleweaver.app.home.search.data.remote.AlgoliaApi
 import com.taleweaver.app.home.search.domain.model.SearchResult
 import com.taleweaver.app.home.search.domain.repository.SearchRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import timber.log.Timber
+import java.net.UnknownHostException
 import javax.inject.Inject
 
 private const val INDEX_NAME = "listings"
@@ -57,9 +60,14 @@ class AlgoliaSearchRepositoryImpl @Inject constructor(
                     )
                 )
             )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: UnknownHostException) {
+            Timber.e(e, "Could not resolve Algolia search hostname")
+            emit(ApiResult.Error(Strings.Errors.SEARCH_UNREACHABLE))
         } catch (e: Exception) {
             Timber.e(e, "Algolia search failed")
-            emit(ApiResult.Error(e.message ?: "Search failed"))
+            emit(ApiResult.Error(Strings.Errors.SEARCH_FAILED))
         }
     }
 }

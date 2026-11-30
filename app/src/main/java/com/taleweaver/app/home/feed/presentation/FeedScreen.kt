@@ -43,13 +43,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.taleweaver.app.core.components.BookPageLoadingAnimation
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.components.TaleWeaverScaffold
 import com.taleweaver.app.core.components.TopBars.AppBarType
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.genres.domain.model.Genre
 import com.taleweaver.app.genres.presentation.components.GenreFilterRow
 import com.taleweaver.app.home.feed.domain.model.Listing
+import com.taleweaver.app.home.feed.presentation.components.FeedLoadingGrid
 import com.taleweaver.app.home.feed.presentation.components.ListingItem
 import com.taleweaver.app.ui.theme.TaleWeaverTheme
 
@@ -80,7 +81,7 @@ internal fun FeedScreen(
                 val threshold = 3
 
                 if (totalItemsCount > 0 && lastVisibleItemIndex >= totalItemsCount - 1 - threshold) {
-                    if (!uiState.isLoadingMore && !uiState.endReached) {
+                    if (!uiState.isLoading && !uiState.isLoadingMore && !uiState.endReached) {
                         viewmodel.onEvent(FeedEvent.LoadMore)
                     }
                 }
@@ -108,6 +109,14 @@ internal fun FeedScreenContent(
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bottomClearance = 96.dp + navInset
     val minimumCardWidth = 156.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val columns = GridCells.Adaptive(minimumCardWidth)
+    val gridModifier = Modifier.widthIn(max = 880.dp).fillMaxSize()
+    val gridPadding = PaddingValues(
+        start = 18.dp,
+        end = 18.dp,
+        top = 10.dp,
+        bottom = bottomClearance
+    )
 
     TaleWeaverScaffold(
         appBarType = AppBarType.Default(Strings.Titles.TALE_WEAVER),
@@ -140,56 +149,53 @@ internal fun FeedScreenContent(
                 )
             }
 
-            if (uiState.listings.isEmpty()) {
+            if (uiState.isLoading && uiState.listings.isEmpty()) {
+                FeedLoadingGrid(
+                    columns = columns,
+                    modifier = gridModifier,
+                    contentPadding = gridPadding
+                )
+            } else if (uiState.listings.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(start = 24.dp, end = 24.dp, bottom = bottomClearance),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (uiState.isLoading) {
-                        BookPageLoadingAnimation(size = 48.dp, color = colors.primary)
-                    } else {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer
                         ) {
-                            Surface(
-                                shape = MaterialTheme.shapes.large,
-                                color = colors.primaryContainer,
-                                contentColor = colors.onPrimaryContainer
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AutoStories,
-                                    contentDescription = null,
-                                    modifier = Modifier.padding(18.dp).size(32.dp)
-                                )
-                            }
-                            Text(
-                                text = Strings.EmptyStates.NO_LISTINGS,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = colors.onSurfaceVariant,
-                                textAlign = TextAlign.Center
+                            Icon(
+                                imageVector = Icons.Default.AutoStories,
+                                contentDescription = null,
+                                modifier = Modifier.padding(18.dp).size(32.dp)
                             )
-                            uiState.selectedGenreId?.let { selectedGenre ->
-                                TextButton(onClick = { onGenreToggle(selectedGenre) }) {
-                                    Text(Strings.Buttons.CLEAR_FILTER)
-                                }
+                        }
+                        Text(
+                            text = Strings.EmptyStates.NO_LISTINGS,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                        uiState.selectedGenreId?.let { selectedGenre ->
+                            TextButton(onClick = { onGenreToggle(selectedGenre) }) {
+                                Text(Strings.Buttons.CLEAR_FILTER)
                             }
                         }
                     }
                 }
             } else {
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minimumCardWidth),
+                    columns = columns,
                     state = gridState,
-                    modifier = Modifier.widthIn(max = 880.dp).fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 18.dp,
-                        end = 18.dp,
-                        top = 10.dp,
-                        bottom = bottomClearance
-                    ),
+                    modifier = gridModifier,
+                    contentPadding = gridPadding,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
@@ -206,7 +212,7 @@ internal fun FeedScreenContent(
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                BookPageLoadingAnimation(size = 32.dp, color = colors.primary)
+                                BookLoadingIndicator(label = Strings.Loading.MORE_BOOKS)
                             }
                         }
                     }

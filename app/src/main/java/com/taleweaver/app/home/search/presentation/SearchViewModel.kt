@@ -32,7 +32,7 @@ import javax.inject.Inject
 
 sealed interface SearchEvent {
     data class OnQueryChanged(val query: String) : SearchEvent
-    object OnSearch : SearchEvent
+    data class OnSearch(val query: String) : SearchEvent
     data class OnGenreToggle(val genreId: String) : SearchEvent
     data class OnRadiusChanged(val radiusKm: Double) : SearchEvent
     object OnLoadMore : SearchEvent
@@ -49,10 +49,11 @@ sealed interface SearchScreenState {
         val selectedRadiusKm: Double = RadiusOption.LARGE.km,
         val isSearching: Boolean = false,
         val isLoadingMore: Boolean = false,
+        val paginationError: String? = null,
         val hasMorePages: Boolean = false,
         val currentPage: Int = 0
     ) : SearchScreenState
-    data class Error(val message: String) : SearchScreenState
+    data class Error(val message: String, val previousSearch: Success? = null) : SearchScreenState
 }
 
 @HiltViewModel
@@ -74,7 +75,8 @@ class SearchViewModel @Inject constructor(
             initialValue = false
         )
 
-    private var searchJob: Job? = null
+    private var debounceJob: Job? = null
+    private var requestJob: Job? = null
     private var cachedGenres: List<Genre> = emptyList()
     private var currentLocation: Location? = null
 
@@ -96,20 +98,32 @@ class SearchViewModel @Inject constructor(
             val state = _uiState.value
             if (state is SearchScreenState.Success) {
                 _uiState.value = state.copy(availableGenres = genres)
-            } else if (state is SearchScreenState.Loading) {
-                _uiState.value = SearchScreenState.Success(availableGenres = genres)
             }
         }.launchIn(viewModelScope)
     }
 
     fun onEvent(event: SearchEvent) {
-        val state = _uiState.value as? SearchScreenState.Success ?: return
+        val state = when (val current = _uiState.value) {
+            is SearchScreenState.Success -> current
+            is SearchScreenState.Error -> {
+                if (event !is SearchEvent.OnSearch && event !is SearchEvent.OnQueryChanged) return
+                current.previousSearch ?: SearchScreenState.Success(availableGenres = cachedGenres)
+            }
+            SearchScreenState.Loading -> return
+        }
 
+        if (event !is SearchEvent.OnLoadMore) debounceJob?.cancel()
         when (event) {
             is SearchEvent.OnQueryChanged -> {
-                _uiState.value = state.copy(query = event.query, isSearching = true)
-                searchJob?.cancel()
-                searchJob = viewModelScope.launch {
+                if (currentLocation == null) return
+                requestJob?.cancel()
+                _uiState.value = state.copy(
+                    query = event.query,
+                    isSearching = true,
+                    isLoadingMore = false,
+                    paginationError = null
+                )
+                debounceJob = viewModelScope.launch {
                     delay(SEARCH_DEBOUNCE_MS)
                     triggerSearch(
                         query = event.query,
@@ -122,7 +136,13 @@ class SearchViewModel @Inject constructor(
             }
 
             is SearchEvent.OnSearch -> {
-                triggerSearch(state.query, state.selectedGenreId, state.selectedRadiusKm, page = 0, append = false)
+                val submitted = state.copy(query = event.query)
+                if (currentLocation == null) {
+                    fetchWithLocation(submitted)
+                } else {
+                    _uiState.value = submitted
+                    triggerSearch(submitted.query, submitted.selectedGenreId, submitted.selectedRadiusKm, page = 0, append = false)
+                }
             }
 
             is SearchEvent.OnGenreToggle -> {
@@ -137,7 +157,7 @@ class SearchViewModel @Inject constructor(
             }
 
             is SearchEvent.OnLoadMore -> {
-                if (!state.hasMorePages || state.isLoadingMore) return
+                if (!state.hasMorePages || state.isSearching || state.isLoadingMore) return
                 triggerSearch(
                     query = state.query,
                     genreId = state.selectedGenreId,
@@ -162,15 +182,18 @@ class SearchViewModel @Inject constructor(
         }
 
         val currentState = _uiState.value as? SearchScreenState.Success ?: return
-        if (append) {
-            _uiState.value = currentState.copy(isLoadingMore = true)
-        }
+        requestJob?.cancel()
+        _uiState.value = currentState.copy(
+            isSearching = !append,
+            isLoadingMore = append,
+            paginationError = null
+        )
 
         val expandedGenreIds = if (genreId != null) {
             GenreMatchHelper.expandGenresToEnumNames(setOf(genreId), cachedGenres)
         } else emptySet()
 
-        getNearbyBooksUseCase(
+        requestJob = getNearbyBooksUseCase(
             latitude = location.latitude,
             longitude = location.longitude,
             radiusInKm = radiusKm,
@@ -180,14 +203,13 @@ class SearchViewModel @Inject constructor(
         ).onEach { result ->
             val state = _uiState.value as? SearchScreenState.Success ?: return@onEach
             when (result) {
-                is ApiResult.Loading -> {
-                    if (!append) _uiState.value = state.copy(isSearching = true)
-                }
+                is ApiResult.Loading -> Unit
                 is ApiResult.Error -> {
+                    val message = result.message ?: Strings.Errors.SEARCH_FAILED
                     _uiState.value = if (append) {
-                        state.copy(isLoadingMore = false)
+                        state.copy(isLoadingMore = false, paginationError = message)
                     } else {
-                        SearchScreenState.Error(result.message ?: Strings.Errors.UNKNOWN)
+                        SearchScreenState.Error(message, previousSearch = state)
                     }
                 }
                 is ApiResult.Success -> {
@@ -211,21 +233,32 @@ class SearchViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    private fun fetchWithLocation() {
+    private fun fetchWithLocation(
+        previousState: SearchScreenState.Success? = _uiState.value as? SearchScreenState.Success
+    ) {
+        _uiState.value = SearchScreenState.Loading
         viewModelScope.launch {
             locationFacade.getLastKnownLocation(
                 applicationContext,
                 onSuccess = { location ->
                     currentLocation = location
-                    val state = _uiState.value
-                    val genreId = (state as? SearchScreenState.Success)?.selectedGenreId
-                    val radius = (state as? SearchScreenState.Success)?.selectedRadiusKm ?: RadiusOption.LARGE.km
-                    _uiState.value = SearchScreenState.Loading
-                    triggerSearch(query = "", genreId = genreId, radiusKm = radius, page = 0, append = false)
+                    val state = (previousState ?: SearchScreenState.Success()).copy(
+                        availableGenres = cachedGenres,
+                        isSearching = true
+                    )
+                    _uiState.value = state
+                    triggerSearch(
+                        query = state.query,
+                        genreId = state.selectedGenreId,
+                        radiusKm = state.selectedRadiusKm,
+                        page = 0,
+                        append = false
+                    )
                 },
                 onFailure = { exception ->
                     _uiState.value = SearchScreenState.Error(
-                        exception.message ?: Strings.Errors.LOCATION_FETCH_FAILED
+                        exception.message ?: Strings.Errors.LOCATION_FETCH_FAILED,
+                        previousSearch = previousState
                     )
                 }
             )

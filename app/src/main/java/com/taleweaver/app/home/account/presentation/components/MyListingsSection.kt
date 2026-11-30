@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.taleweaver.app.core.components.BookLoadingIndicator
 import com.taleweaver.app.core.util.Strings
 import com.taleweaver.app.home.feed.domain.model.Listing
 import com.taleweaver.app.home.search.presentation.components.ListingGridItem
@@ -77,7 +77,7 @@ fun MyListingsSection(
                         .height(180.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    BookLoadingIndicator(label = Strings.Loading.BOOKS)
                 }
             }
 
